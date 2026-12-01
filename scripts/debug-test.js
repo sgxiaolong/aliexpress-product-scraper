@@ -6,6 +6,7 @@
  * Data is loaded via API, not embedded in window.runParams.
  * The main scraper intercepts the API response to get product data.
  */
+import { parseJsonp } from "../src/parsers.js";
 import puppeteer from "puppeteer-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 
@@ -20,18 +21,6 @@ console.log(`Product ID: ${productId}`);
 console.log(`Headless: ${headless}`);
 console.log(`Node version: ${process.version}`);
 console.log("");
-
-/**
- * Parse JSONP response to extract JSON data
- */
-const parseJsonp = (jsonpStr) => {
-  const trimmed = jsonpStr.trim();
-  const match = trimmed.match(/^[a-zA-Z0-9_]+\(([\s\S]+)\)$/);
-  if (match && match[1]) {
-    return JSON.parse(match[1]);
-  }
-  return JSON.parse(trimmed);
-};
 
 async function debugTest() {
   let browser;

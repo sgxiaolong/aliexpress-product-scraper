@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 test("optional reviews tolerate network, body, HTTP and timeout failures", async t => {
   let fetchFixture;
-  t.mock.module("node-fetch", { defaultExport: (...args) => fetchFixture(...args) });
+  t.mock.method(globalThis, "fetch", (...args) => fetchFixture(...args));
   const { get } = await import("../../src/reviews.js");
   const args = { productId: "fixture", total: 21, limit: 21, timeoutMs: 5 };
   const untilAbort = signal => new Promise((_, reject) => {

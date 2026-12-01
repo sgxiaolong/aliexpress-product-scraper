@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const reviewFixtures = {
   "male-review": {
     anonymous: false,
-    buyerName: "John",
+    buyerName: "John Smith",
     buyerGender: "M",
     buyerCountry: "US",
     buyerEval: 100,
@@ -40,16 +40,6 @@ const reviewFixtures = {
     evalDate: "2024-04-01",
     buyerFeedback: "Decent",
   },
-  "named-buyer": {
-    anonymous: false,
-    buyerName: "Alice Smith",
-    buyerGender: "F",
-    buyerCountry: "FR",
-    buyerEval: 100,
-    skuInfo: "",
-    evalDate: "2024-05-01",
-    buyerFeedback: "Excellent",
-  },
 };
 
 // Map productId to which fixture(s) to return
@@ -58,21 +48,18 @@ const productIdToFixtures = {
   "2": [reviewFixtures["female-review"]],
   "3": [reviewFixtures["no-eval"]],
   "4": [reviewFixtures["no-name"]],
-  "5": [reviewFixtures["named-buyer"]],
   "6": [], // empty
 };
 
 test("reviews module", async (t) => {
-  t.mock.module("node-fetch", {
-    defaultExport: async (url) => {
-      const match = url.match(/productId=(\d+)/);
-      const productId = match ? match[1] : null;
-      const fixtures = productIdToFixtures[productId] || [];
-      return {
-        ok: true,
-        json: async () => ({ data: { evaViewList: fixtures } }),
-      };
-    },
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const match = url.match(/productId=(\d+)/);
+    const productId = match ? match[1] : null;
+    const fixtures = productIdToFixtures[productId] || [];
+    return {
+      ok: true,
+      json: async () => ({ data: { evaViewList: fixtures } }),
+    };
   });
 
   const { get } = await import("../../src/reviews.js");
@@ -81,7 +68,8 @@ test("reviews module", async (t) => {
     const result = await get({ productId: "1", total: 1, limit: 1 });
 
     assert.equal(result.length, 1);
-    assert.equal(result[0].name, "John");
+    assert.equal(result[0].name, "John Smith");
+    assert.equal(typeof result[0].displayName, "string");
     assert.equal(result[0].gender, "male");
     assert.equal(result[0].rating, 5); // 100 / 20
     assert.equal(result[0].country, "US");
@@ -114,13 +102,6 @@ test("reviews module", async (t) => {
     assert.equal(result[0].name, result[0].displayName);
     assert.equal(typeof result[0].name, "string");
     assert.ok(result[0].name.length > 0);
-  });
-
-  await t.test("uses buyerName when provided", async () => {
-    const result = await get({ productId: "5", total: 1, limit: 1 });
-
-    assert.equal(result[0].name, "Alice Smith");
-    assert.equal(typeof result[0].displayName, "string");
   });
 
   await t.test("empty response returns empty array", async () => {

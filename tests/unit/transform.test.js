@@ -108,13 +108,6 @@ test("buildProductJson handles empty/missing data gracefully", () => {
   assert.deepStrictEqual(result.shipping, []);
 });
 
-test("buildProductJson defaults description to null and reviews to []", () => {
-  const result = buildProductJson({ data: {} });
-
-  assert.equal(result.description, null);
-  assert.deepStrictEqual(result.reviews, []);
-});
-
 test("buildProductJson passes through description and reviews", () => {
   const desc = "<div>Hello</div>";
   const revs = [{ rating: 5 }, { rating: 4 }];

@@ -1,4 +1,3 @@
-import fetch from "node-fetch";
 import { faker } from "@faker-js/faker";
 
 const getReview = (review) => {
@@ -45,7 +44,7 @@ const get = async ({ productId, total, limit, filterReviewsBy = "all", timeoutMs
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 15000);
     try {
-      const review = await fetch(reviewUrl, { signal: controller.signal });
+      const review = await globalThis.fetch(reviewUrl, { signal: controller.signal });
       
       if (!review.ok) {
         console.warn(
