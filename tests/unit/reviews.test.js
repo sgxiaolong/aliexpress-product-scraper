@@ -110,3 +110,20 @@ test("reviews module", async (t) => {
     assert.deepStrictEqual(result, []);
   });
 });
+
+test("only maps the requested number of reviews within the page limit", async t => {
+  const { get } = await import("../../src/reviews.js");
+  let calls;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+    return { ok: true, json: async () => ({
+      data: { evaViewList: Array(20).fill(reviewFixtures["male-review"]) },
+    }) };
+  });
+  for (const [limit, total, expected, pages] of [[0, 40, 0, 0], [1, 40, 1, 1], [21, 40, 21, 2], [21, 3, 3, 1], [120, 120, 100, 5]]) {
+    calls = 0;
+    const result = await get({ productId: "fixture", total, limit });
+    assert.equal(result.length, expected);
+    assert.equal(calls, pages);
+  }
+});

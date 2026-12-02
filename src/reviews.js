@@ -63,10 +63,13 @@ const get = async ({ productId, total, limit, filterReviewsBy = "all", timeoutMs
         break;
       }
 
-      reviews.forEach((_review) => {
+      reviews.slice(0, count - allReviews.length).forEach((_review) => {
         const data = getReview(_review);
         allReviews.push(data);
       });
+      if (allReviews.length >= count) {
+        break;
+      }
     } catch (error) {
       console.warn(
         `Error fetching reviews page ${currentPage} for product ${productId}:`,

@@ -21,7 +21,6 @@ const AliexpressProductScraper = async (
   let browser;
 
   try {
-    const REVIEWS_COUNT = reviewsCount || 20;
     browser = await puppeteer.launch({
       headless: true,
       ...(puppeteerOptions || {}),
@@ -108,7 +107,7 @@ const AliexpressProductScraper = async (
 
     const reviewsPromise = GetReviews({
       productId: id,
-      limit: REVIEWS_COUNT,
+      limit: reviewsCount ?? 20,
       total: data.feedbackComponent?.totalValidNum || 0,
       filterReviewsBy,
     });

@@ -35,7 +35,7 @@ console.log(data.title, data.salePrice);
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `reviewsCount` | number | 20 | Number of reviews to fetch |
+| `reviewsCount` | number | 20 | Maximum number of reviews to return. Use 0 to skip feedback requests. |
 | `filterReviewsBy` | 'all' \| 1-5 | 'all' | Filter reviews by star rating |
 | `puppeteerOptions` | object | {} | Puppeteer launch options |
 | `timeout` | number | 60000 | Page navigation timeout (ms) |
